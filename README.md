@@ -8,7 +8,7 @@
     <img src="https://img.shields.io/badge/Version-3.0.0-0ea5e9?style=for-the-badge" alt="Version 3.0.0" />
     <img src="https://img.shields.io/badge/Go-1.23-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go 1.23" />
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
-    <img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" />
+    <img src="https://img.shields.io/badge/Copyright-All%20Rights%20Reserved-ef4444?style=for-the-badge" alt="All Rights Reserved" />
   </p>
 </div>
 
@@ -127,13 +127,25 @@ python3 relay/cerberus_wa_relay.py
 
 ---
 
-## Tim Pengembang
+## Tim Pengembang & Kredit
 
 Dikembangkan oleh **SteVenJr Studio** untuk **Kelompok 03 — UAS Keamanan Siber**:
-- **Steven Erlinto** (Lead Engineer & Architecture)
+- **Steven Erlinto** ([`@stevenjr-yt`](https://github.com/stevenjr-yt)) — Lead Engineer, Architecture & Creator (**SteVenJr Studio**)
 - **Nava**
 - **Nabila Indah**
 - **Gladis Ayunda**
 - **Nayla Ulfiatri Marsya**
 
-> **Disclaimer Akademik:** Proyek ini dibuat untuk tujuan edukasi, riset pertahanan *endpoint* (*Blue Team*), dan demonstrasi perkuliahan Keamanan Siber.
+---
+
+## Hak Cipta (Copyright)
+
+**Copyright &copy; 2026 SteVenJr Studio. All Rights Reserved.**
+
+Seluruh kode sumber, desain antarmuka, emblem ikon Cerberus, serta dokumentasi pada repositori ini merupakan hak cipta milik **SteVenJr Studio**. Dilarang menyalin, memodifikasi, mendistribusikan ulang, atau menggunakan secara komersial tanpa izin tertulis dari pemilik hak cipta. Lihat detail lengkap di berkas [`LICENSE`](LICENSE).
+
+> **Disclaimer Akademik:** Repositori ini dipublikasikan khusus untuk keperluan evaluasi akademik, edukasi pertahanan *endpoint* (*Blue Team*), dan portofolio resmi **SteVenJr Studio**.
+
+<div align="center">
+  <sub><strong>Cerberus - USB Sentinel v3.0</strong> &middot; Crafted by <strong>SteVenJr Studio</strong> &middot; &copy; 2026 All Rights Reserved.</sub>
+</div>
