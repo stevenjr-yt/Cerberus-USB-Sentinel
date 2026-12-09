@@ -1,0 +1,43 @@
+{
+  "FixedFileInfo": {
+    "FileVersion": {
+      "Major": 3,
+      "Minor": 0,
+      "Patch": 0,
+      "Build": 0
+    },
+    "ProductVersion": {
+      "Major": 3,
+      "Minor": 0,
+      "Patch": 0,
+      "Build": 0
+    },
+    "FileFlagsMask": "3f",
+    "FileFlags": "00",
+    "FileOS": "040004",
+    "FileType": "01",
+    "FileSubType": "00"
+  },
+  "StringFileInfo": {
+    "Comments": "Cerberus - USB Sentinel by SteVenJr Studio - Kelompok 03 UAS Keamanan Siber",
+    "CompanyName": "SteVenJr Studio",
+    "FileDescription": "Cerberus - USB Sentinel by SteVenJr Studio",
+    "FileVersion": "3.0.0.0",
+    "InternalName": "Cerberus",
+    "LegalCopyright": "Copyright © 2026 SteVenJr Studio",
+    "LegalTrademarks": "SteVenJr Studio",
+    "OriginalFilename": "Cerberus.exe",
+    "PrivateBuild": "",
+    "ProductName": "Cerberus - USB Sentinel by SteVenJr Studio",
+    "ProductVersion": "3.0.0.0",
+    "SpecialBuild": ""
+  },
+  "VarFileInfo": {
+    "Translation": {
+      "LangID": "0409",
+      "CharsetID": "04B0"
+    }
+  },
+  "IconPath": "cerberus.ico",
+  "ManifestPath": ""
+}

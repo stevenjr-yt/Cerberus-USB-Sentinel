@@ -1,0 +1,15 @@
+# Compiled binaries & PE resource objects
+Cerberus.exe
+Cerberus_linux
+*.exe
+*.syso
+
+# Runtime state & captures
+cerberus_state.json
+dcsc_edr_state.json
+captures/
+*.wav
+
+# Local env / private build overrides
+.env
+.env.local

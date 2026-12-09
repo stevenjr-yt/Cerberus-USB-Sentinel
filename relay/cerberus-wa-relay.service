@@ -1,0 +1,16 @@
+[Unit]
+Description=Cerberus - USB Sentinel WA Alert & Photo Relay (SteVenJr Studio)
+After=network.target
+
+[Service]
+Type=simple
+Environment="CERBERUS_RELAY_PORT=3998"
+Environment="CERBERUS_RELAY_KEY=CHANGE_ME_RELAY_KEY"
+Environment="CERBERUS_DEFAULT_TARGET=628XXXXXXXXXX"
+Environment="CERBERUS_BOT_URL=http://127.0.0.1:3999/send"
+ExecStart=/usr/bin/python3 /opt/cerberus-relay/cerberus_wa_relay.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerberus - USB Sentinel by SteVenJr Studio</title>
+<link rel="icon" type="image/png" href="/icon.png">
+<style>
+  :root {
+    --bg: #070d19;
+    --panel: #0f172a;
+    --border: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --blue: #2563eb;
+    --cyan: #0ea5e9;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', 'Inter', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px 28px; }
+
+  /* SPLASH SCREEN */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle at 50% 38%, #102542 0%, #070d19 72%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-ring {
+    width: 158px; height: 158px; border-radius: 50%;
+    border: 2px solid rgba(56,189,248,0.32);
+    display: grid; place-items: center;
+    box-shadow: 0 0 46px rgba(14,165,233,0.34);
+    animation: pulseRing 1.6s ease-in-out infinite;
+  }
+  .splash-ring img { width: 120px; height: 120px; object-fit: contain; }
+  @keyframes pulseRing {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(14,165,233,0.28); }
+    50% { transform: scale(1.04); box-shadow: 0 0 56px rgba(56,189,248,0.58); }
+  }
+  .splash-title { font-size: 36px; font-weight: 900; letter-spacing: 3px; margin-top: 22px; color: #fff; }
+  .splash-sub { font-size: 14px; color: #7dd3fc; margin-top: 5px; letter-spacing: 0.9px; font-weight: 600; text-transform: uppercase; }
+  .splash-by {
+    margin-top: 12px; padding: 5px 14px; border-radius: 99px;
+    background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.35);
+    color: #e2e8f0; font-size: 13px; font-weight: 700; letter-spacing: 0.6px;
+  }
+  .splash-bar { width: 256px; height: 4px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 24px; }
+  .splash-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8, #ef4444); animation: loadBar 1.7s ease-out forwards; }
+  @keyframes loadBar { to { width: 100%; } }
+  .splash-foot { position: absolute; bottom: 26px; font-size: 12px; color: #64748b; font-weight: 600; }
+
+  /* GIANT EMERGENCY UNPLUG OVERLAY */
+  #danger-overlay {
+    position: fixed; inset: 0; z-index: 8888;
+    background: rgba(69, 10, 10, 0.90);
+    backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  #danger-overlay.show { display: flex; }
+  .danger-modal {
+    width: 100%; max-width: 780px;
+    background: #14080a;
+    border: 3px solid #ef4444;
+    border-radius: 16px;
+    padding: 30px 34px;
+    text-align: center;
+    box-shadow: 0 0 70px rgba(239, 68, 68, 0.55);
+    animation: dangerPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes dangerPulse {
+    0%, 100% { border-color: #ef4444; box-shadow: 0 0 42px rgba(239, 68, 68, 0.45); }
+    50% { border-color: #fca5a5; box-shadow: 0 0 85px rgba(239, 68, 68, 0.85); }
+  }
+  .danger-chip {
+    display: inline-block; padding: 6px 14px; border-radius: 99px;
+    background: rgba(239,68,68,0.22); border: 1px solid #ef4444;
+    color: #fca5a5; font-size: 12px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+  }
+  .danger-headline {
+    font-size: 32px; font-weight: 900; color: #ffffff;
+    margin-top: 14px; line-height: 1.15; letter-spacing: 0.4px;
+  }
+  .danger-instruction {
+    margin-top: 14px; padding: 14px 18px; border-radius: 10px;
+    background: #dc2626; color: #ffffff;
+    font-size: 17px; font-weight: 900; letter-spacing: 0.3px;
+  }
+  .danger-detail-box {
+    margin-top: 14px; padding: 14px 16px; border-radius: 10px;
+    background: #1f0d10; border: 1px solid #7f1d1d;
+    text-align: left; font-size: 13px; color: #fecaca; line-height: 1.6;
+  }
+  .danger-actions {
+    margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* PHOTO LIGHTBOX */
+  #photo-modal {
+    position: fixed; inset: 0; z-index: 9500;
+    background: rgba(2, 6, 23, 0.88);
+    display: none; align-items: center; justify-content: center;
+    padding: 24px; cursor: pointer;
+  }
+  #photo-modal.show { display: flex; }
+  #photo-modal img { max-width: 90vw; max-height: 84vh; border-radius: 12px; border: 2px solid #38bdf8; box-shadow: 0 24px 64px rgba(0,0,0,0.7); }
+
+  .wrap { max-width: 1340px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 48px; height: 48px; object-fit: contain; }
+  .brand h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  button {
+    border: none; border-radius: 8px; padding: 9px 13px; font-weight: 700; font-size: 12.5px;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  button:hover { opacity: 0.9; }
+  button:disabled { opacity: 0.55; cursor: wait; }
+  .btn-shield-on { background: var(--green); color: #052e16; }
+  .btn-shield-off { background: var(--amber); color: #451a03; }
+  .btn-sim { background: var(--blue); color: #fff; }
+  .btn-wa { background: #16a34a; color: #fff; }
+  .btn-sound { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+  .btn-exit { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid #991b1b; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-allow { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #059669; }
+  .btn-block { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid #dc2626; }
+
+  .status-banner {
+    border-radius: 12px; padding: 18px 24px; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    transition: all 0.25s ease;
+  }
+  .status-safe { background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(5,150,105,0.12)); border: 2px solid #10b981; }
+  .status-danger { background: linear-gradient(135deg, rgba(239,68,68,0.32), rgba(185,28,28,0.2)); border: 2px solid #ef4444; }
+  .status-warn { background: linear-gradient(135deg, rgba(245,158,11,0.24), rgba(180,83,9,0.14)); border: 2px solid #f59e0b; }
+  .status-title { font-size: 20px; font-weight: 900; letter-spacing: 0.3px; }
+  .status-safe .status-title { color: #34d399; }
+  .status-danger .status-title { color: #fca5a5; }
+  .status-warn .status-title { color: #fcd34d; }
+  .status-sub { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+
+  .host-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 16px; font-size: 12px;
+  }
+  .host-item .hl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
+  .host-item .hv { font-size: 12.5px; color: #e2e8f0; font-weight: 600; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px 18px; }
+  .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .kpi .val { font-size: 27px; font-weight: 800; margin-top: 5px; }
+
+  .grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 15.5px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .b-ok { background: rgba(16,185,129,0.18); color: #34d399; }
+  .b-blk { background: rgba(239,68,68,0.22); color: #f87171; }
+  .b-warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+  .b-phone { background: rgba(14,165,233,0.2); color: #38bdf8; }
+  .files-list { font-family: Consolas, monospace; font-size: 11.5px; color: #fca5a5; margin-top: 4px; }
+
+  .log-list { max-height: 490px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+  .log-item { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #091020; font-size: 12.5px; line-height: 1.45; }
+  .log-item.CRITICAL { border-left: 4px solid var(--red); }
+  .log-item.HIGH { border-left: 4px solid var(--amber); }
+  .log-item.INFO { border-left: 4px solid var(--cyan); }
+  .log-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .log-cap {
+    margin-top: 8px; display: flex; align-items: center; gap: 10px;
+    padding: 6px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b;
+  }
+  .log-cap img {
+    width: 96px; height: 64px; object-fit: cover; border-radius: 6px;
+    border: 1px solid #38bdf8; cursor: pointer;
+  }
+  .log-cap span { font-size: 11px; color: #bae6fd; line-height: 1.35; }
+
+  .tg-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input {
+    flex: 1; min-width: 160px; padding: 9px 11px; border-radius: 8px;
+    border: 1px solid #334155; background: #091020; color: #fff; font-size: 13px;
+  }
+  .app-foot {
+    margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: var(--muted);
+  }
+  @media (max-width: 960px) { .kpis, .grid, .host-bar { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="splash-ring"><img src="/icon.png" alt="Cerberus - USB Sentinel"></div>
+  <div class="splash-title">CERBERUS</div>
+  <div class="splash-sub">USB Sentinel · 3-Layer Endpoint Gatekeeper</div>
+  <div class="splash-by">by SteVenJr Studio</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+  <div class="splash-foot">Cerberus - USB Sentinel v3.0 · Kelompok 03 Keamanan Siber</div>
+</div>
+
+<!-- PHOTO LIGHTBOX -->
+<div id="photo-modal" onclick="closePhotoModal()">
+  <img id="photo-modal-img" src="" alt="Intruder Capture">
+</div>
+
+<!-- GIANT RED EMERGENCY POPUP OVERLAY (FOR VIRTUAL SIM / BACKUP DISPLAY) -->
+<div id="danger-overlay">
+  <div class="danger-modal">
+    <div class="danger-chip">CERBERUS v3.0 · HARD LOCKDOWN · VOLUME 100% · SIRINE AKTIF NON-STOP</div>
+    <div class="danger-headline">USB BAHAYA DAN DIHENTIKAN PAKSA</div>
+    <div class="danger-instruction">CABUT FLASHDISK SEKARANG UNTUK MELANJUTKAN!</div>
+    <div style="margin-top:12px;padding:10px 14px;border-radius:8px;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fde68a;font-size:14px;font-weight:900;letter-spacing:0.4px;">
+      FILE DI DALAM FLASHDISK TIDAK AKAN DIEKSEKUSI
+    </div>
+    <div class="danger-detail-box" id="danger-detail-box">Memuat detail perangkat berbahaya...</div>
+    <div class="danger-actions" id="danger-actions"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="/icon.png" alt="Cerberus - USB Sentinel">
+      <div>
+        <h1>Cerberus - USB Sentinel</h1>
+        <p>by SteVenJr Studio · Kelompok 03 · <span id="os-info">Native Endpoint Agent v3.0</span></p>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn-sound" onclick="playTestAlert()">Tes Suara</button>
+      <button id="btn-cam" class="btn-sound" onclick="testCameraCapture()">Tes Kamera + WA</button>
+      <button id="btn-prot" class="btn-shield-on" onclick="toggleProtection()">Proteksi: AKTIF</button>
+      <button class="btn-sim" onclick="simulateThreat()">+ Simulasi Uji USB</button>
+      <button class="btn-exit" onclick="shutdownAgent()">Matikan Agen</button>
+    </div>
+  </header>
+
+  <div id="status-banner" class="status-banner status-safe">
+    <div>
+      <div id="status-title" class="status-title">SISTEM AMAN: TIDAK ADA ANCAMAN USB</div>
+      <div id="status-sub" class="status-sub">Cerberus v3.0 memantau port USB real-time. 3-Layer Inspector, Hard Lockdown (Keyboard/Mouse/Shutdown), dan Auto-Capture Kamera aktif siaga.</div>
+    </div>
+    <span id="status-pill" class="badge b-ok" style="font-size:13px;padding:6px 14px;">AMAN</span>
+  </div>
+
+  <div class="host-bar">
+    <div class="host-item"><div class="hl">Laptop / Hostname</div><div class="hv" id="h-model">Memuat...</div></div>
+    <div class="host-item"><div class="hl">Jaringan / Wi-Fi</div><div class="hv" id="h-net">Memuat...</div></div>
+    <div class="host-item"><div class="hl">Memori (RAM)</div><div class="hv" id="h-ram">Memuat...</div></div>
+    <div class="host-item"><div class="hl">IP Lokal / Publik</div><div class="hv" id="h-ip">Memuat...</div></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Perangkat Terdeteksi</div><div class="val" id="k-total">0</div></div>
+    <div class="kpi"><div class="lbl">Aman (Whitelist / HP)</div><div class="val" style="color:var(--green);" id="k-wl">0</div></div>
+    <div class="kpi"><div class="lbl">USB Bahaya Diblokir</div><div class="val" style="color:var(--red);" id="k-blk">0</div></div>
+    <div class="kpi"><div class="lbl">File Berbahaya Terdeteksi</div><div class="val" style="color:var(--amber);" id="k-files">0</div></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Daftar Perangkat USB, HP &amp; Kontrol Whitelist <span style="font-size:12px;color:var(--muted);" id="last-scan"></span></h2>
+        <table>
+          <thead>
+            <tr><th>Perangkat &amp; Kategori Hardware</th><th>Drive / Mode &amp; Waktu</th><th>Scan 3-Lapis</th><th>Status</th><th>Aksi Admin</th></tr>
+          </thead>
+          <tbody id="tbl-usb"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Notifikasi Otomatis WhatsApp + Foto Penyusup (Relay :3998)</h2>
+        <div class="tg-form" style="margin-bottom:12px;">
+          <input id="wa-target" value="" placeholder="Nomor WA (mis. 628xxxxxxxxxx) atau Nama Grup">
+          <button class="btn-wa" onclick="saveWhatsApp()">Simpan &amp; Tes Kirim WA</button>
+        </div>
+        <div class="tg-form">
+          <input id="tg-token" placeholder="Opsional: Telegram Bot Token">
+          <input id="tg-chat" placeholder="Opsional: Telegram Chat ID">
+          <button class="btn-sim" onclick="saveTelegram()">Simpan Telegram</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Log Peringatan &amp; Foto Kamera Real-Time</h2>
+      <div class="log-list" id="log-list"></div>
+    </div>
+  </div>
+
+  <div class="app-foot">
+    <span>Cerberus - USB Sentinel v3.0 · 3-Layer Inspector · Total Input &amp; Anti-Shutdown Lockdown · Intruder Auto-Capture</span>
+    <span><b>by SteVenJr Studio</b> · Kelompok 03</span>
+  </div>
+</div>
+
+<script>
+if (location.search.includes('nosplash=1')) {
+  document.getElementById('splash').style.display = 'none';
+} else {
+  setTimeout(() => { document.getElementById('splash').classList.add('hide'); }, 1850);
+}
+
+let protectionEnabled = true;
+let waInitialized = false;
+let audioCtx = null;
+let sirenTimer = null;
+let dangerNow = false;
+let overlayDismissedKey = '';
+
+function openPhotoModal(src) {
+  document.getElementById('photo-modal-img').src = src;
+  document.getElementById('photo-modal').classList.add('show');
+}
+function closePhotoModal() {
+  document.getElementById('photo-modal').classList.remove('show');
+}
+
+function ensureAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+
+function triggerKlaxonCycle(gainLevel = 0.42) {
+  try {
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.linearRampToValueAtTime(1180, now + 1.0);
+    osc.frequency.linearRampToValueAtTime(520, now + 1.98);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(gainLevel, now + 0.05);
+    gain.gain.setValueAtTime(gainLevel, now + 1.90);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.99);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 2.0);
+  } catch (e) {}
+}
+
+function playTestAlert() {
+  fetch('/api/test-sound', { method: 'POST' }).catch(() => {});
+  triggerKlaxonCycle(0.35);
+}
+
+async function testCameraCapture() {
+  const btn = document.getElementById('btn-cam');
+  btn.disabled = true;
+  btn.textContent = 'Memotret...';
+  try {
+    const res = await (await fetch('/api/test-camera?wa=1', { method: 'POST' })).json();
+    if (res.ok) {
+      alert(res.wa_sent
+        ? `Foto kamera berhasil diambil (${res.camera_note}) dan terkirim ke WhatsApp!`
+        : `Foto kamera berhasil diambil (${res.camera_note}), cek di panel Log! Info WA: ${res.wa_err || 'belum terkirim'}`);
+      refresh();
+    } else {
+      alert(`Kamera gagal diakses: ${res.error || 'pastikan izin kamera Windows aktif'}`);
+    }
+  } catch (e) {
+    alert('Gagal menjalankan tes kamera.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Tes Kamera + WA';
+  }
+}
+
+function startContinuousWebSiren() {
+  if (sirenTimer) return;
+  triggerKlaxonCycle(0.45);
+  sirenTimer = setInterval(() => {
+    if (!dangerNow) {
+      stopContinuousWebSiren();
+      return;
+    }
+    triggerKlaxonCycle(0.45);
+  }, 2000);
+}
+
+function stopContinuousWebSiren() {
+  if (sirenTimer) {
+    clearInterval(sirenTimer);
+    sirenTimer = null;
+  }
+}
+
+document.addEventListener('click', () => {
+  ensureAudio();
+  if (dangerNow) startContinuousWebSiren();
+});
+
+function renderTypeBadge(d) {
+  if (d.device_type === 'SMARTPHONE') return '<span class="badge b-phone">HP / SMARTPHONE</span>';
+  if (d.device_type === 'SPOOFED_USB') return '<span class="badge b-blk">SPOOFING HP (USBSTOR!)</span>';
+  return '<span class="badge b-warn">USB STORAGE</span>';
+}
+
+function renderStatusBadge(d) {
+  if (d.status === 'PHONE_SAFE') return '<span class="badge b-phone">AMAN (HP ASLI)</span>';
+  if (d.status === 'WHITELIST') return '<span class="badge b-ok">AMAN (WHITELIST)</span>';
+  if (d.hard_lock) return '<span class="badge b-blk">BAHAYA · WAJIB CABUT</span>';
+  return '<span class="badge b-blk">BAHAYA (DIBLOKIR)</span>';
+}
+
+async function refresh() {
+  try {
+    const data = await (await fetch('/api/state')).json();
+    protectionEnabled = data.protection_enabled;
+    if (!waInitialized && data.whatsapp_target) {
+      document.getElementById('wa-target').value = data.whatsapp_target;
+      waInitialized = true;
+    }
+    document.getElementById('os-info').textContent = `Native ${data.os} v${data.version || '3.0.0'} · WA: ${data.whatsapp_target}`;
+    document.getElementById('last-scan').textContent = `Scan: ${data.last_scan || '-'}`;
+
+    if (data.host_info) {
+      const h = data.host_info;
+      document.getElementById('h-model').textContent = `${h.hostname || '-'} (${h.model || '-'})`;
+      document.getElementById('h-model').title = `${h.os_name || ''} · ${h.cpu || ''}`;
+      document.getElementById('h-net').textContent = h.network_name || '-';
+      document.getElementById('h-ram').textContent = h.ram_summary || '-';
+      document.getElementById('h-ip').textContent = `${h.local_ip || '-'} / ${h.public_ip || '-'}`;
+    }
+
+    const btn = document.getElementById('btn-prot');
+    btn.textContent = protectionEnabled ? 'Proteksi: AKTIF' : 'Proteksi: NONAKTIF';
+    btn.className = protectionEnabled ? 'btn-shield-on' : 'btn-shield-off';
+
+    const banner = document.getElementById('status-banner');
+    const stTitle = document.getElementById('status-title');
+    const stSub = document.getElementById('status-sub');
+    const stPill = document.getElementById('status-pill');
+    const overlay = document.getElementById('danger-overlay');
+    const dangerDevs = data.danger_devices || [];
+    const hasHardLock = !!data.hard_lock_active;
+
+    if (!protectionEnabled) {
+      dangerNow = false;
+      overlayDismissedKey = '';
+      stopContinuousWebSiren();
+      overlay.classList.remove('show');
+      banner.className = 'status-banner status-warn';
+      stTitle.textContent = 'MODE TANPA PROTEKSI (SIMULASI TERBUKA)';
+      stSub.textContent = 'Cerberus - USB Sentinel sedang dinonaktifkan sementara untuk demonstrasi skenario tanpa proteksi.';
+      stPill.className = 'badge b-warn';
+      stPill.textContent = 'NONAKTIF';
+    } else if (!data.system_safe && dangerDevs.length > 0) {
+      dangerNow = true;
+      document.getElementById('splash').style.display = 'none';
+      startContinuousWebSiren();
+      banner.className = 'status-banner status-danger';
+      stTitle.textContent = 'USB BAHAYA DAN DIHENTIKAN PAKSA';
+      stSub.textContent = 'FILE DI DALAM FLASHDISK TIDAK AKAN DIEKSEKUSI. Layar, input & shutdown dikunci total, kamera memotret penyusup & mengirim ke WA!';
+      stPill.className = 'badge b-blk';
+      stPill.textContent = 'BAHAYA';
+
+      const dangerKey = dangerDevs.map(d => d.serial).sort().join(',');
+      if (hasHardLock || overlayDismissedKey !== dangerKey) {
+        document.getElementById('danger-detail-box').innerHTML = dangerDevs.map(d => `
+          <div style="margin-bottom:8px;">
+            <b>Perangkat:</b> ${d.device_name} ${d.device_type === 'SPOOFED_USB' ? '<span class="badge b-blk">MENYAMAR JADI HP!</span>' : ''}<br>
+            <b>Drive &amp; Serial:</b> <code>${d.mount_path}</code> · <code>${d.serial}</code><br>
+            <b>File Berbahaya Terdeteksi:</b> ${(d.suspicious_files && d.suspicious_files.length) ? d.suspicious_files.length + ' file:<br><span style="font-family:Consolas,monospace;font-size:12px;color:#fde68a;">' + d.suspicious_files.slice(0,4).join('<br>') + '</span>' : 'USB asing tidak terdaftar di Whitelist'}
+          </div>
+        `).join('');
+
+        const hasPhysicalLock = dangerDevs.some(d => d.hard_lock && !d.serial.startsWith('SIM-USB-'));
+        const simLocks = dangerDevs.filter(d => d.serial.startsWith('SIM-USB-'));
+        const cleanBlocked = dangerDevs.filter(d => !d.hard_lock);
+
+        if (hasPhysicalLock) {
+          document.getElementById('danger-actions').innerHTML = `
+            <div style="width:100%;padding:12px 16px;border-radius:10px;background:#2a0a0d;border:1px dashed #ef4444;color:#fca5a5;font-size:13.5px;font-weight:800;">
+              HARD LOCKDOWN AKTIF · KEYBOARD, MOUSE &amp; SHUTDOWN TERKUNCI · WAJIB CABUT FLASHDISK SEKARANG
+            </div>
+          `;
+        } else if (simLocks.length > 0) {
+          document.getElementById('danger-actions').innerHTML = `
+            <div style="width:100%;padding:10px 14px;border-radius:10px;background:#2a0a0d;border:1px dashed #ef4444;color:#fca5a5;font-size:13px;font-weight:800;margin-bottom:6px;">
+              MODE SIMULASI VIRTUAL · FOTO KAMERA &amp; ALERT WA TETAP DIKIRIM
+            </div>
+            ${simLocks.map(d => `<button class="btn-sound" onclick="unplugSim('${d.serial}')">Simulasikan Pencabutan USB (Khusus Uji Virtual)</button>`).join('')}
+          `;
+        } else {
+          document.getElementById('danger-actions').innerHTML = `
+            ${cleanBlocked.map(d => `<button class="btn-shield-on" onclick="setStatus('${d.serial}','WHITELIST')">Setujui Whitelist (USB Bersih · ${d.mount_path})</button>`).join('')}
+            <button class="btn-sound" onclick="dismissOverlay('${dangerKey}')">Lihat Dashboard</button>
+          `;
+        }
+        overlay.classList.add('show');
+      }
+    } else {
+      dangerNow = false;
+      overlayDismissedKey = '';
+      stopContinuousWebSiren();
+      overlay.classList.remove('show');
+      banner.className = 'status-banner status-safe';
+      stTitle.textContent = 'SISTEM AMAN: TIDAK ADA ANCAMAN USB';
+      stSub.textContent = 'Cerberus v3.0 aktif memantau port USB. HP (MTP/Tethering) dikenali aman dan file coding .js/.py/.jar bersih tidak diblokir.';
+      stPill.className = 'badge b-ok';
+      stPill.textContent = 'AMAN';
+    }
+
+    const logs = data.logs || [];
+    const devs = data.devices || [];
+    document.getElementById('k-total').textContent = devs.length;
+    document.getElementById('k-wl').textContent = devs.filter(d => d.status === 'WHITELIST' || d.status === 'PHONE_SAFE').length;
+    document.getElementById('k-blk').textContent = devs.filter(d => d.status === 'BLOCKED').length;
+    document.getElementById('k-files').textContent = devs.reduce((a, d) => a + (d.suspicious_files ? d.suspicious_files.length : 0), 0);
+
+    document.getElementById('tbl-usb').innerHTML = devs.length ? devs.map(d => `
+      <tr>
+        <td><b>${d.device_name}</b> ${d.is_connected ? '<span class="badge b-ok" style="font-size:9.5px;">TERCOLOK</span>' : '<span style="font-size:10px;color:#64748b;">(Dicabut)</span>'}<br>${renderTypeBadge(d)} <span style="font-size:11px;color:#94a3b8;font-family:Consolas,monospace;">${d.serial}</span></td>
+        <td><code>${d.mount_path}</code><br><span style="font-size:11px;color:#94a3b8;">${d.last_seen}</span></td>
+        <td>${d.device_type === 'SMARTPHONE' ? '<span style="color:#38bdf8;">Non-Storage (HP)</span>' : ((d.suspicious_files && d.suspicious_files.length) ? `<span class="badge b-blk">${d.suspicious_files.length} file bahaya</span><div class="files-list">${d.suspicious_files.slice(0,3).join('<br>')}</div>` : '<span style="color:#34d399;">Bersih</span>')}</td>
+        <td>${renderStatusBadge(d)}</td>
+        <td>
+          ${d.hard_lock
+            ? `<span class="badge b-blk">WAJIB CABUT USB</span>`
+            : (d.status === 'BLOCKED'
+                ? `<button class="btn-sm btn-allow" onclick="setStatus('${d.serial}','WHITELIST')">Setujui Whitelist</button>`
+                : `<button class="btn-sm btn-block" onclick="setStatus('${d.serial}','BLOCKED')">Blokir Perangkat</button>`)}
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">Colokkan flashdisk atau HP untuk deteksi real-time, atau klik "+ Simulasi Uji USB".</td></tr>';
+
+    document.getElementById('log-list').innerHTML = logs.map(l => {
+      let waTag = '';
+      if (l.whatsapp_sent) waTag = ' · <span style="color:#34d399;">WA ✓</span>';
+      else if (l.whatsapp_err) waTag = ` · <span style="color:#f87171;" title="${l.whatsapp_err}">WA ✗</span>`;
+      const capHtml = l.capture_file
+        ? `<div class="log-cap"><img src="/api/captures/${l.capture_file}" alt="Auto-Capture" onclick="openPhotoModal('/api/captures/${l.capture_file}')"><span><b>Foto Kamera Penyusup</b><br>${l.camera_note || 'Auto-Capture Aktif'}<br><i style="color:#94a3b8;">Klik foto untuk perbesar</i></span></div>`
+        : (l.camera_note ? `<div style="color:#94a3b8;font-size:11px;margin-top:4px;">Kamera: ${l.camera_note}</div>` : '');
+      return `
+        <div class="log-item ${l.severity}">
+          <div class="log-meta"><b>${l.severity} · ${l.event_type}${waTag}</b><span>${l.waktu}</span></div>
+          <div>${l.message}${l.whatsapp_err ? `<div style="color:#fca5a5;font-size:11px;margin-top:3px;">Info WA: ${l.whatsapp_err}</div>` : ''}</div>
+          ${capHtml}
+        </div>
+      `;
+    }).join('') || '<div style="color:#64748b;font-size:13px;">Belum ada log peringatan.</div>';
+  } catch (e) {}
+}
+
+function dismissOverlay(key) {
+  overlayDismissedKey = key;
+  document.getElementById('danger-overlay').classList.remove('show');
+}
+
+async function unplugSim(serial) {
+  await fetch('/api/unplug-sim', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ serial })
+  });
+  refresh();
+}
+
+async function toggleProtection() {
+  const res = await (await fetch('/api/toggle-protection', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ enabled: !protectionEnabled })
+  })).json();
+  if (res.ok === false && res.error) alert(res.error);
+  refresh();
+}
+async function setStatus(serial, status) {
+  const res = await (await fetch('/api/device/status', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ serial, status })
+  })).json();
+  if (res.ok === false && res.error) alert(res.error);
+  refresh();
+}
+async function simulateThreat() {
+  await fetch('/api/simulate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+  refresh();
+}
+async function saveWhatsApp() {
+  const res = await (await fetch('/api/settings/whatsapp', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ target: document.getElementById('wa-target').value })
+  })).json();
+  alert(res.test_sent
+    ? `Notifikasi WhatsApp tes lengkap dengan info laptop berhasil terkirim ke ${res.target}!`
+    : `Gagal mengirim tes WA (${res.error || 'cek internet laptop'}).`);
+}
+async function saveTelegram() {
+  const res = await (await fetch('/api/settings/telegram', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ token: document.getElementById('tg-token').value, chat_id: document.getElementById('tg-chat').value })
+  })).json();
+  alert(res.test_sent ? 'Bot Telegram tersambung!' : 'Pengaturan Telegram disimpan.');
+}
+async function shutdownAgent() {
+  if (!confirm('Matikan Cerberus - USB Sentinel sepenuhnya? (Menutup agen latar belakang & menghentikan pemantauan USB)')) return;
+  const res = await (await fetch('/api/shutdown', { method: 'POST' })).json().catch(() => ({ ok: true }));
+  if (res.ok === false && res.error) {
+    alert(res.error);
+    return;
+  }
+  stopContinuousWebSiren();
+  window.close();
+  document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;color:#94a3b8;font-size:16px;">Cerberus - USB Sentinel telah dimatikan. Jendela ini dapat ditutup.</div>';
+}
+
+refresh();
+setInterval(refresh, 1200);
+</script>
+</body>
+</html>
