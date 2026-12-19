@@ -45,9 +45,22 @@
 ## Ringkasan Proyek
 
 **Cerberus - USB Sentinel v3.5** adalah agen keamanan *endpoint* mandiri (`Cerberus.exe`, dikompilasi dengan proteksi biner `garble -literals -tiny -trimpath`) untuk Windows 10/11 64-bit berbasis **Go + Win32 / GDI32 / WinMM / WinRT API**. Aplikasi ini memadukan:
-1. **USB Endpoint Gatekeeper & Hard Lockdown:** Memantau port USB real-time, membedakan HP asli vs flashdisk penyimpanan, memindai isi media dengan **3-Layer Hybrid Content Inspector**, mengunci total layar/keyboard/mouse/shutdown saat ancaman USB terdeteksi, serta **auto-capture kamera** khusus saat flashdisk berbahaya dicolok lalu mengirim foto + telemetri via `https://cerberus.cysecdarmajaya.my.id/wa-alert`.
+1. **USB Endpoint Gatekeeper & Hard Lockdown:** Memantau port USB real-time, membedakan HP asli vs flashdisk penyimpanan, memindai isi media dengan **3-Layer Hybrid Content Inspector**, mengunci total layar/keyboard/mouse/shutdown saat ancaman USB terdeteksi, serta **auto-capture kamera** khusus saat flashdisk berbahaya dicolok lalu mengirim foto + telemetri via `https://cerberus-warelay.cysecdarmajaya.my.id/wa-alert` (Website resmi: [`https://cerberus.cysecdarmajaya.my.id`](https://cerberus.cysecdarmajaya.my.id)).
 2. **Full PC / Laptop Malware Scanner & Quarantine (Baru di v3.5):** Memindai seluruh file di folder laptop/PC (`Downloads`, `Desktop`, `Documents`, atau folder kustom) serta mengkarantina atau membersihkan file malware/berbahaya secara langsung.
 3. **Real-Time Local File Watcher (Baru di v3.5):** Memantau file baru yang tiba-tiba masuk ke laptop/PC secara otomatis dan langsung mengirim **alert WhatsApp** ke admin (tanpa mengaktifkan kamera, karena kamera khusus untuk deteksi colok USB).
+
+---
+
+## Mengapa Cerberus Berbeda? (Native OS Lockdown vs Scanner / Script Biasa)
+
+| Aspek Teknis | **Cerberus v3.5 (Native Engine)** | Scanner / Script Guard Biasa |
+| :--- | :--- | :--- |
+| **Runtime & Instalasi** | **Zero-Script Standalone Binary** (Go 1.23 + `garble` protected PE32+ / `.deb` / `.apk`). Tidak butuh `.bat`, Python, atau bridge lokal tambahan. | Bergantung pada file `.bat`, interpreter Python, atau bridge lokal tambahan. |
+| **Respon Ancaman** | **Active Win32 Hard Lockdown** — layar penuh `HWND_TOPMOST`, blokir keyboard/mouse (`WH_KEYBOARD_LL`/`WH_MOUSE_LL`) secara instan. | Pasif — hanya memindai folder dan menampilkan pop-up alert atau log dashboard. |
+| **Proteksi Anti-Tamper** | **True Anti-Shutdown & Anti-Sleep** — pelaku tidak dapat mematikan/restart paksa perangkat sebelum USB dicabut (lepas otomatis `< 0,5s`). | Mudah dimatikan lewat Task Manager, menutup terminal, atau shutdown langsung. |
+| **Deterrence & Forensik** | **Sirine Klaxon 44.1 kHz + Volume Lock 100%** (anti-mute) + **Silent Webcam Capture 2-Tier** + Alert WA telemetri real-time. | Tidak memiliki sirine anti-mute maupun penangkapan bukti kamera otomatis. |
+| **Inspeksi Media USB** | **3-Layer Hybrid + Zero-Write** — cek ekstensi OS, isi skrip, dan *magic bytes* `MZ/PE` + pemisahan HP asli vs flashdisk `USBSTOR`. | Umumnya hanya membaca nama/ekstensi file atau memindai folder MTP secara generik. |
+| **Legalitas & HKI** | **Terdaftar Resmi HKI DJKI** Kemenkum RI (`EC002026286521`) atas nama **Steven Erlinto**. | — |
 
 > ### Companion Attack Simulation Repository (Media Uji USB Stuxnet)
 > Untuk menguji pertahanan Cerberus secara langsung dalam skenario air-gap USB attack (Skenario 1 Tanpa Proteksi vs Skenario 2 Dengan Cerberus Aktif), gunakan repositori simulasi USB pendamping milik kelompok kami di sini:
