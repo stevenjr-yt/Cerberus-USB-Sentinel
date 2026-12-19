@@ -32,12 +32,12 @@
 | Platform | File | Ukuran | Link Download Langsung |
 | :--- | :--- | :---: | :--- |
 | **Windows 10/11 (64-bit)** | `Cerberus.exe` | 6.6 MB | [![Download Windows](https://img.shields.io/badge/Download-Cerberus.exe-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/Cerberus.exe) |
-| **Linux (64-bit)** | `Cerberus_linux` | 6.1 MB | [![Download Linux](https://img.shields.io/badge/Download-Cerberus__linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/Cerberus_linux) |
+| **Linux (Debian/Ubuntu/Kali `.deb`)** | `cerberus-usb-sentinel_3.5.0_amd64.deb` | 2.2 MB | [![Download Linux .deb](https://img.shields.io/badge/Download-Cerberus%20.DEB-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/cerberus-usb-sentinel_3.5.0_amd64.deb) |
 | **Android Mobile (APK)** | `Cerberus_Mobile.apk` | 97 KB | [![Download Android APK](https://img.shields.io/badge/Download-Cerberus__Mobile.apk-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/Cerberus_Mobile.apk) |
 
 > **Catatan Instalasi:**
 > - **Windows:** Klik 2x `Cerberus.exe` (dashboard terbuka otomatis di `http://127.0.0.1:5050`, tetap aktif di latar belakang meski jendela ditutup).
-> - **Linux:** Jalankan `chmod +x Cerberus_linux && ./Cerberus_linux`.
+> - **Linux (`.deb`):** Install dengan `sudo dpkg -i cerberus-usb-sentinel_3.5.0_amd64.deb`, lalu buka **Cerberus - USB Sentinel** langsung dari Menu Aplikasi.
 > - **Android:** Install `Cerberus_Mobile.apk`, lalu klik **"1. Beri Izin Akses Semua File"** sebelum menekan **Scan**.
 
 ---
