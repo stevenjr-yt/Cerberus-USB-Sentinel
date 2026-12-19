@@ -5,7 +5,7 @@
   <em>by SteVenJr Studio &middot; Kelompok 03 Keamanan Siber</em></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-3.5.0-0ea5e9?style=for-the-badge" alt="Version 3.5.0" />
+    <img src="https://img.shields.io/badge/Version-3.5.8-0ea5e9?style=for-the-badge" alt="Version 3.5.8" />
     <img src="https://img.shields.io/badge/HAKI%20DJKI-EC002026286521-10b981?style=for-the-badge" alt="HAKI DJKI EC002026286521" />
     <img src="https://img.shields.io/badge/Go-1.23%20(Garble%20Protected)-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go 1.23" />
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
@@ -27,33 +27,33 @@
 
 ---
 
-## Download Aplikasi (v3.5.0 — Siap Pakai)
+## Download Aplikasi (v3.5.8 — Siap Pakai)
 
 | Platform | File | Ukuran | Link Download Langsung |
 | :--- | :--- | :---: | :--- |
 | **Windows 10/11 (64-bit)** | `Cerberus.exe` | 6.6 MB | [![Download Windows](https://img.shields.io/badge/Download-Cerberus.exe-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/Cerberus.exe) |
-| **Linux (Debian/Ubuntu/Kali `.deb`)** | `cerberus-usb-sentinel_3.5.0_amd64.deb` | 2.2 MB | [![Download Linux .deb](https://img.shields.io/badge/Download-Cerberus%20.DEB-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/cerberus-usb-sentinel_3.5.0_amd64.deb) |
+| **Linux (Debian/Ubuntu/Kali `.deb`)** | `cerberus-usb-sentinel_3.5.8_amd64.deb` | 2.2 MB | [![Download Linux .deb](https://img.shields.io/badge/Download-Cerberus%20.DEB-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/cerberus-usb-sentinel_3.5.8_amd64.deb) |
 | **Android Mobile (APK)** | `Cerberus_Mobile.apk` | 97 KB | [![Download Android APK](https://img.shields.io/badge/Download-Cerberus__Mobile.apk-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/Cerberus_Mobile.apk) |
 
 > **Catatan Instalasi:**
 > - **Windows:** Klik 2x `Cerberus.exe` (dashboard terbuka otomatis di `http://127.0.0.1:5050`, tetap aktif di latar belakang meski jendela ditutup).
-> - **Linux (`.deb`):** Install dengan `sudo dpkg -i cerberus-usb-sentinel_3.5.0_amd64.deb`, lalu buka **Cerberus - USB Sentinel** langsung dari Menu Aplikasi.
+> - **Linux (`.deb`):** Install dengan `sudo dpkg -i cerberus-usb-sentinel_3.5.8_amd64.deb`, lalu buka **Cerberus - USB Sentinel** langsung dari Menu Aplikasi.
 > - **Android:** Install `Cerberus_Mobile.apk`, lalu klik **"1. Beri Izin Akses Semua File"** sebelum menekan **Scan**.
 
 ---
 
 ## Ringkasan Proyek
 
-**Cerberus - USB Sentinel v3.5** adalah agen keamanan *endpoint* mandiri (`Cerberus.exe`, dikompilasi dengan proteksi biner `garble -literals -tiny -trimpath`) untuk Windows 10/11 64-bit berbasis **Go + Win32 / GDI32 / WinMM / WinRT API**. Aplikasi ini memadukan:
+**Cerberus - USB Sentinel v3.5.8** adalah agen keamanan *endpoint* mandiri (`Cerberus.exe`, dikompilasi dengan proteksi biner `garble -literals -tiny -trimpath`) untuk Windows 10/11 64-bit berbasis **Go + Win32 / GDI32 / WinMM / WinRT API**. Aplikasi ini memadukan:
 1. **USB Endpoint Gatekeeper & Hard Lockdown:** Memantau port USB real-time, membedakan HP asli vs flashdisk penyimpanan, memindai isi media dengan **3-Layer Hybrid Content Inspector**, mengunci total layar/keyboard/mouse/shutdown saat ancaman USB terdeteksi, serta **auto-capture kamera** khusus saat flashdisk berbahaya dicolok lalu mengirim foto + telemetri via `https://cerberus-warelay.cysecdarmajaya.my.id/wa-alert` (Website resmi: [`https://cerberus.cysecdarmajaya.my.id`](https://cerberus.cysecdarmajaya.my.id)).
-2. **Full PC / Laptop Malware Scanner & Quarantine (Baru di v3.5):** Memindai seluruh file di folder laptop/PC (`Downloads`, `Desktop`, `Documents`, atau folder kustom) serta mengkarantina atau membersihkan file malware/berbahaya secara langsung.
-3. **Real-Time Local File Watcher (Baru di v3.5):** Memantau file baru yang tiba-tiba masuk ke laptop/PC secara otomatis dan langsung mengirim **alert WhatsApp** ke admin (tanpa mengaktifkan kamera, karena kamera khusus untuk deteksi colok USB).
+2. **Full PC / Laptop Malware Scanner & Quarantine (Baru di v3.5.8):** Memindai seluruh file di folder laptop/PC (`Downloads`, `Desktop`, `Documents`, atau folder kustom) serta mengkarantina atau membersihkan file malware/berbahaya secara langsung.
+3. **Real-Time Local File Watcher (Baru di v3.5.8):** Memantau file baru yang tiba-tiba masuk ke laptop/PC secara otomatis dan langsung mengirim **alert WhatsApp** ke admin (tanpa mengaktifkan kamera, karena kamera khusus untuk deteksi colok USB).
 
 ---
 
 ## Mengapa Cerberus Berbeda? (Native OS Lockdown vs Scanner / Script Biasa)
 
-| Aspek Teknis | **Cerberus v3.5 (Native Engine)** | Scanner / Script Guard Biasa |
+| Aspek Teknis | **Cerberus v3.5.8 (Native Engine)** | Scanner / Script Guard Biasa |
 | :--- | :--- | :--- |
 | **Runtime & Instalasi** | **Zero-Script Standalone Binary** (Go 1.23 + `garble` protected PE32+ / `.deb` / `.apk`). Tidak butuh `.bat`, Python, atau bridge lokal tambahan. | Bergantung pada file `.bat`, interpreter Python, atau bridge lokal tambahan. |
 | **Respon Ancaman** | **Active Win32 Hard Lockdown** — layar penuh `HWND_TOPMOST`, blokir keyboard/mouse (`WH_KEYBOARD_LL`/`WH_MOUSE_LL`) secara instan. | Pasif — hanya memindai folder dan menampilkan pop-up alert atau log dashboard. |
