@@ -237,16 +237,90 @@
   </div>
 </div>
 
+<!-- FIRST-RUN SETUP TOUR WIZARD -->
+<style>
+  #tour-modal{display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.86);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;}
+  #tour-modal.show{display:flex;}
+  .tour-box{width:100%;max-width:540px;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:24px 26px;box-shadow:0 24px 60px rgba(0,0,0,.6);color:#f8fafc;}
+  .tour-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .tour-badge{font-size:11px;font-weight:800;letter-spacing:.6px;padding:4px 10px;border-radius:99px;background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.35);}
+  .tour-dots{display:flex;gap:6px;}
+  .tour-dot{width:8px;height:8px;border-radius:99px;background:#334155;}
+  .tour-dot.active{width:22px;background:#3b82f6;}
+  .tour-title{font-size:19px;font-weight:800;margin:4px 0 8px 0;}
+  .tour-desc{font-size:13px;color:#94a3b8;line-height:1.55;margin:0 0 14px 0;}
+  .tour-list{display:grid;gap:8px;margin:10px 0 16px 0;}
+  .tour-item{background:#111c33;border:1px solid #1e293b;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#cbd5e1;line-height:1.45;}
+  .tour-item b{color:#f8fafc;}
+  .tour-input{width:100%;box-sizing:border-box;background:#020617;border:1px solid #334155;color:#f8fafc;border-radius:10px;padding:11px 13px;font-size:14px;margin-bottom:10px;}
+  .tour-status{font-size:12.5px;padding:9px 12px;border-radius:8px;margin:8px 0 12px 0;display:none;}
+  .tour-status.ok{display:block;background:rgba(16,185,129,.15);border:1px solid #10b981;color:#6ee7b7;}
+  .tour-status.err{display:block;background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fca5a5;}
+  .tour-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;}
+  .tour-btn{border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;}
+  .tour-btn-sec{background:#1e293b;color:#cbd5e1;}
+  .tour-btn-pri{background:#1a56db;color:#fff;}
+  .tour-btn-grn{background:#059669;color:#fff;}
+</style>
+<div id="tour-modal">
+  <div class="tour-box">
+    <div class="tour-head">
+      <span class="tour-badge">CERBERUS v3.5 · HAKI EC002026286521</span>
+      <div class="tour-dots"><span class="tour-dot active" id="td-1"></span><span class="tour-dot" id="td-2"></span><span class="tour-dot" id="td-3"></span></div>
+    </div>
+
+    <div id="tour-step-1">
+      <div class="tour-title">Selamat Datang di Cerberus - USB Sentinel</div>
+      <div class="tour-desc">Sebelum mulai melindungi perangkat Anda, mari kenali 3 pertahanan utama Cerberus v3.5 karya SteVenJr Studio:</div>
+      <div class="tour-list">
+        <div class="tour-item"><b>1. USB Gatekeeper &amp; Kamera Penyusup:</b> Deteksi 3 lapis saat flashdisk dicolok, bedakan HP asli vs USB berbahaya, sirine volume 100%, kunci layar/shutdown, dan foto kamera otomatis khusus saat USB berbahaya dicolok.</div>
+        <div class="tour-item"><b>2. Pemindai Malware PC &amp; Karantina:</b> Scan folder Downloads, Desktop, Documents atau folder kustom untuk mengkarantina / membersihkan file berbahaya di laptop.</div>
+        <div class="tour-item"><b>3. Real-Time File Watcher (Alert WA):</b> Jika ada file mencurigakan tiba-tiba masuk ke laptop, Cerberus otomatis mengirim peringatan langsung ke WhatsApp Anda.</div>
+      </div>
+      <div class="tour-foot">
+        <button class="tour-btn tour-btn-sec" onclick="finishTour()">Lewati Tour</button>
+        <button class="tour-btn tour-btn-pri" onclick="setTourStep(2)">Lanjut: Atur Notifikasi WA &rarr;</button>
+      </div>
+    </div>
+
+    <div id="tour-step-2" style="display:none;">
+      <div class="tour-title">Atur Nomor WhatsApp Penerima Alert</div>
+      <div class="tour-desc">Masukkan nomor WhatsApp Anda (format <code>08xxx</code> atau <code>628xxx</code>) untuk menerima peringatan real-time saat file berbahaya masuk atau flashdisk mencurigakan dicolok:</div>
+      <input id="tour-wa-input" class="tour-input" placeholder="Contoh: 081234567890 atau 6281234567890" />
+      <button class="tour-btn tour-btn-grn" style="width:100%;" id="tour-wa-btn" onclick="tourTestWhatsApp()">Simpan &amp; Tes Kirim Notifikasi WA</button>
+      <div id="tour-wa-status" class="tour-status"></div>
+      <div class="tour-foot">
+        <button class="tour-btn tour-btn-sec" onclick="setTourStep(1)">&larr; Kembali</button>
+        <button class="tour-btn tour-btn-pri" onclick="setTourStep(3)">Lanjut &rarr;</button>
+      </div>
+    </div>
+
+    <div id="tour-step-3" style="display:none;">
+      <div class="tour-title">Perangkat Anda Siap Dilindungi!</div>
+      <div class="tour-desc">Pengaturan selesai. Cerberus akan terus berjaga di latar belakang walaupun jendela dashboard Anda tutup.</div>
+      <div class="tour-list">
+        <div class="tour-item"><b>Relay WhatsApp HTTPS:</b> <code>cerberus-warelay.cysecdarmajaya.my.id</code></div>
+        <div class="tour-item"><b>Tips:</b> Anda bisa mengubah nomor WA, menjalankan <b>Scan File PC</b>, atau membuka ulang <b>Panduan Tour</b> kapan saja dari dashboard utama.</div>
+      </div>
+      <div class="tour-foot">
+        <button class="tour-btn tour-btn-sec" onclick="setTourStep(2)">&larr; Ubah Nomor WA</button>
+        <button class="tour-btn tour-btn-grn" onclick="finishTour()">Mulai Gunakan Cerberus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="wrap">
   <header>
     <div class="brand">
       <img src="/icon.png" alt="Cerberus - USB Sentinel">
       <div>
         <h1>Cerberus - USB Sentinel</h1>
-        <p>by SteVenJr Studio · Kelompok 03 · <span id="os-info">Native Endpoint Agent v3.0</span></p>
+        <p>by SteVenJr Studio · Kelompok 03 · <span id="os-info">Native Endpoint Agent v3.5</span></p>
       </div>
     </div>
     <div class="controls">
+      <button class="btn-sound" onclick="openTour(1)">Panduan Tour</button>
       <button class="btn-sound" onclick="playTestAlert()">Tes Suara</button>
       <button id="btn-cam" class="btn-sound" onclick="testCameraCapture()">Tes Kamera + WA</button>
       <button id="btn-prot" class="btn-shield-on" onclick="toggleProtection()">Proteksi: AKTIF</button>
@@ -307,7 +381,7 @@
       <div class="card">
         <h2>Notifikasi Otomatis WhatsApp + Foto Penyusup (cerberus-warelay.cysecdarmajaya.my.id)</h2>
         <div class="tg-form" style="margin-bottom:12px;">
-          <input id="wa-target" value="089524270002" placeholder="Nomor WA (089524270002) atau Nama Grup">
+          <input id="wa-target" value="" placeholder="Masukkan Nomor WA Anda (contoh: 081234567890) atau Nama Grup">
           <button class="btn-wa" onclick="saveWhatsApp()">Simpan &amp; Tes Kirim WA</button>
         </div>
         <div class="tg-form">
@@ -454,7 +528,13 @@ async function refresh() {
       document.getElementById('wa-target').value = data.whatsapp_target;
       waInitialized = true;
     }
-    document.getElementById('os-info').textContent = `Native ${data.os} v${data.version || '3.0.0'} · WA: ${data.whatsapp_target}`;
+    if (!window._tourAutoChecked) {
+      window._tourAutoChecked = true;
+      if (!data.onboarding_done) {
+        setTimeout(() => openTour(1), 400);
+      }
+    }
+    document.getElementById('os-info').textContent = `Native ${data.os} v${data.version || '3.5.0'} · WA: ${data.whatsapp_target || 'Belum diatur'}`;
     document.getElementById('last-scan').textContent = `Scan: ${data.last_scan || '-'}`;
 
     if (data.host_info) {
@@ -706,6 +786,62 @@ async function quarantineThreat(path, del) {
   })).json();
   if (!d.ok) alert('Gagal: ' + (d.error || 'unknown'));
   loadSystemThreats();
+}
+
+function openTour(step) {
+  const cur = (document.getElementById('wa-target') || {}).value || '';
+  const inp = document.getElementById('tour-wa-input');
+  if (inp && cur && !inp.value) inp.value = cur;
+  setTourStep(step || 1);
+  document.getElementById('tour-modal').classList.add('show');
+}
+function setTourStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById('tour-step-' + i);
+    const dot = document.getElementById('td-' + i);
+    if (el) el.style.display = (i === n) ? 'block' : 'none';
+    if (dot) dot.classList.toggle('active', i === n);
+  }
+}
+async function tourTestWhatsApp() {
+  const inp = document.getElementById('tour-wa-input');
+  const btn = document.getElementById('tour-wa-btn');
+  const st = document.getElementById('tour-wa-status');
+  const num = (inp.value || '').trim();
+  if (!num) {
+    st.className = 'tour-status err';
+    st.textContent = 'Masukkan nomor WhatsApp terlebih dahulu (contoh: 081234567890).';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Mengirim tes notifikasi WA...';
+  st.className = 'tour-status';
+  try {
+    const res = await (await fetch('/api/settings/whatsapp', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ target: num })
+    })).json();
+    if (res.test_sent) {
+      st.className = 'tour-status ok';
+      st.textContent = `✓ Berhasil! Pesan tes notifikasi sudah terkirim ke WhatsApp ${res.target}.`;
+      const mainInp = document.getElementById('wa-target');
+      if (mainInp) mainInp.value = res.target;
+    } else {
+      st.className = 'tour-status err';
+      st.textContent = 'Nomor disimpan, tapi tes kirim WA gagal: ' + (res.error || 'periksa koneksi internet');
+    }
+  } catch (e) {
+    st.className = 'tour-status err';
+    st.textContent = 'Gagal menghubungi agen lokal: ' + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Simpan & Tes Kirim Notifikasi WA';
+  }
+}
+async function finishTour() {
+  document.getElementById('tour-modal').classList.remove('show');
+  await fetch('/api/onboarding/complete', { method: 'POST' }).catch(() => {});
+  refresh();
 }
 
 refresh();
