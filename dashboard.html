@@ -290,9 +290,24 @@
       </div>
 
       <div class="card">
-        <h2>Notifikasi Otomatis WhatsApp + Foto Penyusup (Relay :3998)</h2>
+        <h2>Pemindai Malware Laptop / PC &amp; Karantina <span style="font-size:12px;color:#10b981;" id="sys-watcher-badge">● Real-Time File Watcher Aktif (Alert WA)</span></h2>
+        <div class="tg-form" style="margin-bottom:10px;">
+          <input id="scan-path" placeholder="Kosongkan untuk Quick Scan (Downloads, Desktop, Documents) atau isi path folder...">
+          <button class="btn-wa" id="btn-sys-scan" onclick="runSystemScan()">Scan File PC</button>
+        </div>
+        <div id="sys-scan-meta" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Belum ada scan manual. File berbahaya yang tiba-tiba masuk otomatis kirim alert ke WA (kamera khusus saat USB colok).</div>
+        <table>
+          <thead>
+            <tr><th>File Berbahaya</th><th>Alasan Deteksi (3-Lapis)</th><th>Aksi Bersihkan</th></tr>
+          </thead>
+          <tbody id="tbl-sys-threats"><tr><td colspan="3" style="color:var(--muted);text-align:center;">Tidak ada ancaman lokal terdeteksi.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Notifikasi Otomatis WhatsApp + Foto Penyusup (cerberus.cysecdarmajaya.my.id)</h2>
         <div class="tg-form" style="margin-bottom:12px;">
-          <input id="wa-target" value="" placeholder="Nomor WA (mis. 628xxxxxxxxxx) atau Nama Grup">
+          <input id="wa-target" value="089524270002" placeholder="Nomor WA (089524270002) atau Nama Grup">
           <button class="btn-wa" onclick="saveWhatsApp()">Simpan &amp; Tes Kirim WA</button>
         </div>
         <div class="tg-form">
@@ -310,7 +325,7 @@
   </div>
 
   <div class="app-foot">
-    <span>Cerberus - USB Sentinel v3.0 · 3-Layer Inspector · Total Input &amp; Anti-Shutdown Lockdown · Intruder Auto-Capture</span>
+    <span>Cerberus - USB Sentinel v3.5 · HAKI DJKI: EC002026286521 · USB Gatekeeper + Full PC Malware Scanner &amp; Quarantine</span>
     <span><b>by SteVenJr Studio</b> · Kelompok 03</span>
   </div>
 </div>
@@ -632,8 +647,71 @@ async function shutdownAgent() {
   document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;color:#94a3b8;font-size:16px;">Cerberus - USB Sentinel telah dimatikan. Jendela ini dapat ditutup.</div>';
 }
 
+function renderSystemThreats(threats) {
+  const tb = document.getElementById('tbl-sys-threats');
+  if (!tb) return;
+  if (!threats || threats.length === 0) {
+    tb.innerHTML = '<tr><td colspan="3" style="color:var(--muted);text-align:center;">Aman — tidak ada file berbahaya terdeteksi.</td></tr>';
+    return;
+  }
+  tb.innerHTML = threats.map(t => {
+    const safePath = t.path.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const actionHtml = t.quarantined
+      ? '<span style="color:#10b981;font-weight:700;">Sudah Diamankan</span>'
+      : `<button class="btn-sim" style="padding:4px 8px;font-size:11px;" onclick="quarantineThreat('${safePath}', false)">Karantina</button>
+         <button class="btn-wa" style="padding:4px 8px;font-size:11px;background:#dc2626;" onclick="quarantineThreat('${safePath}', true)">Hapus</button>`;
+    return `<tr>
+      <td><b>${t.name}</b><div style="font-size:11px;color:var(--muted);word-break:break-all;">${t.path}</div></td>
+      <td style="font-size:12px;color:#fca5a5;">${t.reason}</td>
+      <td>${actionHtml}</td>
+    </tr>`;
+  }).join('');
+}
+async function loadSystemThreats() {
+  try {
+    const d = await (await fetch('/api/system-threats')).json();
+    if (d && d.ok) {
+      renderSystemThreats(d.threats || []);
+      if (d.last_scan && d.last_scan !== '-') {
+        const meta = document.getElementById('sys-scan-meta');
+        if (meta) meta.textContent = `Scan terakhir: ${d.last_scan} · ${d.scanned_count} file diperiksa · ${(d.threats||[]).length} ancaman`;
+      }
+    }
+  } catch (e) {}
+}
+async function runSystemScan() {
+  const btn = document.getElementById('btn-sys-scan');
+  const meta = document.getElementById('sys-scan-meta');
+  const p = (document.getElementById('scan-path') || {}).value || '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Memindai...'; }
+  if (meta) meta.textContent = 'Sedang memindai file dengan 3-Layer Content Inspector...';
+  try {
+    const d = await (await fetch('/api/scan-system', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ path: p })
+    })).json();
+    renderSystemThreats(d.threats || []);
+    if (meta) meta.textContent = `Selesai (${d.last_scan}): ${d.scanned_count} file diperiksa, ditemukan ${d.threats_count} ancaman.`;
+  } catch (e) {
+    if (meta) meta.textContent = 'Gagal memindai: ' + e.message;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Scan File PC'; }
+  }
+}
+async function quarantineThreat(path, del) {
+  if (del && !confirm('Hapus permanen file berbahaya ini?\n' + path)) return;
+  const d = await (await fetch('/api/quarantine', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ path, delete: del })
+  })).json();
+  if (!d.ok) alert('Gagal: ' + (d.error || 'unknown'));
+  loadSystemThreats();
+}
+
 refresh();
+loadSystemThreats();
 setInterval(refresh, 1200);
+setInterval(loadSystemThreats, 5000);
 </script>
 </body>
 </html>
