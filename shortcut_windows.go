@@ -55,10 +55,16 @@ func ensureWindowsShortcuts() {
 	escapedDir := strings.ReplaceAll(filepath.Dir(shortcutTarget), "'", "''")
 	psScript := `
 $WshShell = New-Object -ComObject WScript.Shell
-$desktop = [Environment]::GetFolderPath('Desktop')
-$startMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cerberus - USB Sentinel.lnk'
-$desktopLnk = Join-Path $desktop 'Cerberus - USB Sentinel.lnk'
-foreach ($lnkPath in @($desktopLnk, $startMenu)) {
+$targets = New-Object System.Collections.Generic.HashSet[string]
+$d1 = [Environment]::GetFolderPath('Desktop')
+if ($d1 -and (Test-Path $d1)) { [void]$targets.Add((Join-Path $d1 'Cerberus - USB Sentinel.lnk')) }
+$d2 = Join-Path $env:USERPROFILE 'Desktop'
+if (Test-Path $d2) { [void]$targets.Add((Join-Path $d2 'Cerberus - USB Sentinel.lnk')) }
+$d3 = Join-Path $env:USERPROFILE 'OneDrive\Desktop'
+if (Test-Path $d3) { [void]$targets.Add((Join-Path $d3 'Cerberus - USB Sentinel.lnk')) }
+$sm = [Environment]::GetFolderPath('Programs')
+if ($sm -and (Test-Path $sm)) { [void]$targets.Add((Join-Path $sm 'Cerberus - USB Sentinel.lnk')) }
+foreach ($lnkPath in $targets) {
   try {
     $sc = $WshShell.CreateShortcut($lnkPath)
     $sc.TargetPath = '` + escapedTarget + `'
