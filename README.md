@@ -5,8 +5,9 @@
   <em>by SteVenJr Studio &middot; Kelompok 03 Keamanan Siber</em></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-3.0.0-0ea5e9?style=for-the-badge" alt="Version 3.0.0" />
-    <img src="https://img.shields.io/badge/Go-1.23-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go 1.23" />
+    <img src="https://img.shields.io/badge/Version-3.5.0-0ea5e9?style=for-the-badge" alt="Version 3.5.0" />
+    <img src="https://img.shields.io/badge/HAKI%20DJKI-EC002026286521-10b981?style=for-the-badge" alt="HAKI DJKI EC002026286521" />
+    <img src="https://img.shields.io/badge/Go-1.23%20(Garble%20Protected)-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go 1.23" />
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
     <img src="https://img.shields.io/badge/Copyright-All%20Rights%20Reserved-ef4444?style=for-the-badge" alt="All Rights Reserved" />
   </p>
@@ -14,9 +15,24 @@
 
 ---
 
+## Pencatatan Hak Cipta Resmi (HAKI DJKI)
+
+> **Terdaftar Resmi di Direktorat Jenderal Kekayaan Intelektual (DJKI) Kemenkumham RI**
+> - **Nomor Permohonan / Pencatatan:** `EC002026286521`
+> - **Judul Ciptaan:** Cerberus - USB Sentinel
+> - **Jenis Ciptaan:** Program Komputer
+> - **Pencipta / Pemegang Hak:** Steven Erlinto (Bandar Lampung, Indonesia)
+> - **Tanggal Pertama Kali Diumumkan:** 19 Desember 2026
+> - **Status:** All Rights Reserved (Dilindungi UU No. 28 Tahun 2014 tentang Hak Cipta). Dilarang menyalin, mendistribusikan ulang, atau merekayasa balik (*reverse engineering*) tanpa izin tertulis pencipta.
+
+---
+
 ## Ringkasan Proyek
 
-**Cerberus - USB Sentinel v3.0** adalah agen keamanan *endpoint* mandiri (`Cerberus.exe`) untuk Windows 10/11 64-bit yang dibangun menggunakan **Go + Win32 / GDI32 / WinMM / WinRT API**. Aplikasi ini memantau port USB secara real-time, membedakan smartphone asli dari flashdisk penyimpanan (anti-spoofing), memindai isi media secara *read-only* dengan **3-Layer Hybrid Content Inspector**, mengunci total layar, keyboard, mouse, dan proses shutdown laptop saat ancaman terdeteksi, serta otomatis memotret pelaku lewat kamera laptop lalu mengirimkannya dalam satu pesan WhatsApp bersama telemetri lengkap perangkat.
+**Cerberus - USB Sentinel v3.5** adalah agen keamanan *endpoint* mandiri (`Cerberus.exe`, dikompilasi dengan proteksi biner `garble -literals -tiny -trimpath`) untuk Windows 10/11 64-bit berbasis **Go + Win32 / GDI32 / WinMM / WinRT API**. Aplikasi ini memadukan:
+1. **USB Endpoint Gatekeeper & Hard Lockdown:** Memantau port USB real-time, membedakan HP asli vs flashdisk penyimpanan, memindai isi media dengan **3-Layer Hybrid Content Inspector**, mengunci total layar/keyboard/mouse/shutdown saat ancaman USB terdeteksi, serta **auto-capture kamera** khusus saat flashdisk berbahaya dicolok lalu mengirim foto + telemetri via `https://cerberus.cysecdarmajaya.my.id/wa-alert`.
+2. **Full PC / Laptop Malware Scanner & Quarantine (Baru di v3.5):** Memindai seluruh file di folder laptop/PC (`Downloads`, `Desktop`, `Documents`, atau folder kustom) serta mengkarantina atau membersihkan file malware/berbahaya secara langsung.
+3. **Real-Time Local File Watcher (Baru di v3.5):** Memantau file baru yang tiba-tiba masuk ke laptop/PC secara otomatis dan langsung mengirim **alert WhatsApp** ke admin (tanpa mengaktifkan kamera, karena kamera khusus untuk deteksi colok USB).
 
 > ### Companion Attack Simulation Repository (Media Uji USB Stuxnet)
 > Untuk menguji pertahanan Cerberus secara langsung dalam skenario air-gap USB attack (Skenario 1 Tanpa Proteksi vs Skenario 2 Dengan Cerberus Aktif), gunakan repositori simulasi USB pendamping milik kelompok kami di sini:
