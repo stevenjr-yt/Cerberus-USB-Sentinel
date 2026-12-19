@@ -315,7 +315,7 @@
     <div class="brand">
       <img src="/icon.png" alt="Cerberus - USB Sentinel">
       <div>
-        <h1>Cerberus - USB Sentinel</h1>
+        <h1>Cerberus - USB Sentinel <span style="font-size:13px;background:#1e293b;color:#38bdf8;padding:3px 9px;border-radius:99px;vertical-align:middle;margin-left:6px;">v3.5.8</span></h1>
         <p>by SteVenJr Studio · Kelompok 03 · <span id="os-info">Native Endpoint Agent v3.5.8</span></p>
       </div>
     </div>
@@ -534,7 +534,7 @@ async function refresh() {
         setTimeout(() => openTour(1), 400);
       }
     }
-    document.getElementById('os-info').textContent = `Native ${data.os} v${data.version || '3.5.0'} · WA: ${data.whatsapp_target || 'Belum diatur'}`;
+    document.getElementById('os-info').textContent = `Native ${data.os} v${data.version || '3.5.8'} · WA: ${data.whatsapp_target || 'Belum diatur'}`;
     document.getElementById('last-scan').textContent = `Scan: ${data.last_scan || '-'}`;
 
     if (data.host_info) {
