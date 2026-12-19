@@ -27,6 +27,21 @@
 
 ---
 
+## Download Aplikasi (v3.5.0 — Siap Pakai)
+
+| Platform | File | Ukuran | Link Download Langsung |
+| :--- | :--- | :---: | :--- |
+| **Windows 10/11 (64-bit)** | `Cerberus.exe` | 6.6 MB | [![Download Windows](https://img.shields.io/badge/Download-Cerberus.exe-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/Cerberus.exe) |
+| **Linux (64-bit)** | `Cerberus_linux` | 6.1 MB | [![Download Linux](https://img.shields.io/badge/Download-Cerberus__linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/Cerberus_linux) |
+| **Android Mobile (APK)** | `Cerberus_Mobile.apk` | 97 KB | [![Download Android APK](https://img.shields.io/badge/Download-Cerberus__Mobile.apk-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/stevenjr-yt/Cerberus-USB-Sentinel/raw/main/releases/Cerberus_Mobile.apk) |
+
+> **Catatan Instalasi:**
+> - **Windows:** Klik 2x `Cerberus.exe` (dashboard terbuka otomatis di `http://127.0.0.1:5050`, tetap aktif di latar belakang meski jendela ditutup).
+> - **Linux:** Jalankan `chmod +x Cerberus_linux && ./Cerberus_linux`.
+> - **Android:** Install `Cerberus_Mobile.apk`, lalu klik **"1. Beri Izin Akses Semua File"** sebelum menekan **Scan**.
+
+---
+
 ## Ringkasan Proyek
 
 **Cerberus - USB Sentinel v3.5** adalah agen keamanan *endpoint* mandiri (`Cerberus.exe`, dikompilasi dengan proteksi biner `garble -literals -tiny -trimpath`) untuk Windows 10/11 64-bit berbasis **Go + Win32 / GDI32 / WinMM / WinRT API**. Aplikasi ini memadukan:
